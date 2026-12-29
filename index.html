@@ -1,42 +1,47 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mes courses</title><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1c46b8"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f6e7c4"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:#edf2ec;--card:#fff;--ink:#142b25;--mute:#5d716a;--sign:#1c46b8;--tag:#ffd84d;--line:#cfdad1}
-@media(prefers-color-scheme:dark){:root{--bg:#101a17;--card:#1a2824;--ink:#e8f0ea;--mute:#93a79f;--line:#30433d}}
+:root{color-scheme:light;--bg:#fdf6e6;--card:#fffcf4;--ink:#4a3b28;--mute:#7d6c55;--sign:#C69491;--head:#f6e7c4;--line:#eadcbc}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-header{background:var(--sign);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+header{background:var(--head);color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 h1{font:700 24px "Avenir Next Condensed","Roboto Condensed",sans-serif}
 main{padding:12px;max-width:600px;margin:auto}
 input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-height:42px}
-button{cursor:pointer}.go{background:var(--sign);color:#fff;border-color:var(--sign)}
+button{cursor:pointer}.go{background:var(--sign);color:#2e1d14;border-color:var(--sign)}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:8px}.grow{flex:1;min-width:0}
-h2{display:flex;gap:10px;align-items:center;background:var(--sign);color:#fff;border-radius:8px;padding:6px 10px;margin:14px 0 4px;font-size:17px}
-h2 b{background:#fff;color:#1c46b8;border-radius:4px;min-width:26px;text-align:center}
+.ray{display:flex;gap:10px;align-items:center;width:100%;border:0;text-align:left;font-weight:700;margin:14px 0 4px}.ray span{flex:1}
+.ray b{background:#fffcf4;color:#4a3b28;border-radius:4px;min-width:26px;text-align:center}
 h3{margin:20px 0 8px;font-size:18px}
 .it{background:var(--card);border-bottom:1px solid var(--line);padding:4px 8px;margin:0}
-.it input[type=checkbox]{width:24px;height:24px;min-height:0}
+.it input[type=checkbox]{accent-color:var(--sign);width:24px;height:24px;min-height:0}
 .done .nm{text-decoration:line-through;color:var(--mute)}
 .it button{border:0;background:none;padding:6px}
-.pr{background:var(--tag)!important;color:#142b25!important;min-width:70px}
+input[type=color]{width:42px;padding:3px}
+.pr{background:#ffe9a8!important;min-width:70px}
 .chip{margin:0 6px 6px 0;border-radius:20px}
 .h{touch-action:none;cursor:grab;padding:8px 12px;font-size:20px}
 .mute{color:var(--mute);margin:10px 0}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tot{padding:8px 14px;display:flex;justify-content:space-between}
-nav{display:flex}nav button{flex:1;border:0;border-radius:0}nav .on{background:var(--sign);color:#fff}
+#tot[hidden]{display:none}#tot{padding:8px 14px;display:flex;justify-content:space-between}
+nav{display:flex}nav button{flex:1;border:0;border-radius:0}nav .on{background:var(--sign);color:#2e1d14}
 </style></head><body>
 <header><h1>Mes courses</h1><select id="store" aria-label="Magasin"></select></header>
 <main id="main"></main>
 <footer><div id="tot"></div><nav><button data-a="tab" data-v="list">Liste</button><button data-a="tab" data-v="tpl">Favoris et listes</button><button data-a="tab" data-v="set">Réglages</button></nav></footer>
 <script>
-var KEY='courses-v1',tab='list';
+var KEY='courses-v1',tab='list',open={};
+var PAL=['#cfe5b4','#f3d9a4','#f2c1b6','#c9e2f0','#e8d3b0','#f0c9dd','#c6e4dc','#d3d6f2','#e3d0ee','#d8e0c2','#e2ddd3'];
 var names=['Fruits et légumes','Boulangerie','Boucherie et poisson','Frais et crèmerie','Épicerie salée','Épicerie sucrée','Boissons','Surgelés','Hygiène','Entretien','Autres'];
 function init(){var a={},o=[];names.forEach(function(n,i){a['r'+i]=n;o.push('r'+i)});return{aisles:a,stores:[{id:'s1',name:'Mon magasin',order:o}],cur:'s1',items:[],mem:{},tpl:[]}}
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S=init();
+if(S.showPrice===undefined)S.showPrice=true;
+if(!S.colors)S.colors={};
+function color(id){return S.colors[id]||(id.charAt(0)==='r'?PAL[+id.slice(1)]:'#eadcbc')}
+function textOn(c){var n=parseInt(c.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>140?'#3b2e1e':'#fff'}
 function $(i){return document.getElementById(i)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Sauvegarde impossible sur ce téléphone.')}}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -57,9 +62,11 @@ function viewList(){
  store().order.forEach(function(id,i){
   var l=S.items.filter(function(it){return mem(it.n).a===id});if(!l.length)return;
   l.sort(function(a,b){return a.done-b.done});
-  h+='<h2><b>'+(i+1)+'</b>'+esc(S.aisles[id])+'</h2>';
+  var all=l.every(function(x){return x.done}),shut=all&&!open[id],c=color(id);
+  h+='<button class="ray" data-a="fold" data-v="'+id+'" aria-expanded="'+!shut+'" style="background:'+c+';color:'+textOn(c)+'"><b>'+(i+1)+'</b><span>'+esc(S.aisles[id])+'</span>'+(all?'✓ '+l.length+(shut?' ▸':' ▾'):'')+'</button>';
+  if(shut)return;
   l.forEach(function(it){var p=price(it.n);
-   h+='<div class="row it'+(it.done?' done':'')+'"><input type="checkbox" data-c="'+it.id+'"'+(it.done?' checked':'')+' aria-label="Pris"><span class="grow nm">'+esc(it.n)+'</span>'+btn('qty',it.id,'×'+it.q,'Quantité')+btn('price',it.id,p?eur(p):'Prix','Prix unitaire','pr')+btn('fav',it.id,mem(it.n).f?'★':'☆','Favori')+btn('del',it.id,'✕','Supprimer')+'</div>'})});
+   h+='<div class="row it'+(it.done?' done':'')+'"><input type="checkbox" data-c="'+it.id+'"'+(it.done?' checked':'')+' aria-label="Pris"><span class="grow nm">'+esc(it.n)+'</span>'+btn('qty',it.id,'×'+it.q,'Quantité')+(S.showPrice?btn('price',it.id,p?eur(p):'Prix','Prix unitaire','pr'):'')+btn('fav',it.id,mem(it.n).f?'★':'☆','Favori')+btn('del',it.id,'✕','Supprimer')+'</div>'})});
  if(S.items.some(function(i){return i.done}))h+='<p class="row">'+btn('clear','','Retirer les articles pris','Retirer les articles pris')+'</p>';
  return h}
 function viewTpl(){
@@ -69,18 +76,19 @@ function viewTpl(){
  S.tpl.forEach(function(t,i){h+='<div class="row"><span class="grow">'+esc(t.name)+' ('+t.items.length+')</span>'+btn('use',i,'Ajouter','Ajouter à la liste','go')+btn('dtpl',i,'✕','Supprimer')+'</div>'});
  return h+btn('mktpl','','Enregistrer la liste actuelle','Enregistrer la liste actuelle')}
 function viewSet(){
- var h='<h3>Magasins</h3><div class="row">'+btn('nstore','','Nouveau','Nouveau magasin')+btn('rstore','','Renommer','Renommer le magasin')+btn('dstore','','Supprimer','Supprimer le magasin')+'</div><h3>Parcours dans « '+esc(store().name)+' »</h3><p class="mute">Glissez ☰ ou utilisez les flèches.</p><div id="order">';
- store().order.forEach(function(id){h+='<div class="row it" data-id="'+id+'"><span class="h">☰</span><span class="grow">'+esc(S.aisles[id])+'</span>'+btn('up',id,'▲','Monter')+btn('down',id,'▼','Descendre')+btn('ren',id,'✎','Renommer')+(id==='r10'?'':btn('daisle',id,'✕','Supprimer'))+'</div>'});
+ var h='<h3>Affichage</h3><label class="row"><input type="checkbox" id="sp"'+(S.showPrice?' checked':'')+'> Afficher les prix et le total</label><h3>Magasins</h3><div class="row">'+btn('nstore','','Nouveau','Nouveau magasin')+btn('rstore','','Renommer','Renommer le magasin')+btn('dstore','','Supprimer','Supprimer le magasin')+'</div><h3>Parcours dans « '+esc(store().name)+' »</h3><p class="mute">Glissez ☰ ou utilisez les flèches. Touchez la pastille pour changer la couleur.</p><div id="order">';
+ store().order.forEach(function(id){h+='<div class="row it" data-id="'+id+'"><span class="h">☰</span><input type="color" data-col="'+id+'" value="'+color(id)+'" aria-label="Couleur du rayon"><span class="grow">'+esc(S.aisles[id])+'</span>'+btn('up',id,'▲','Monter')+btn('down',id,'▼','Descendre')+btn('ren',id,'✎','Renommer')+(id==='r10'?'':btn('daisle',id,'✕','Supprimer'))+'</div>'});
  return h+'</div><p>'+btn('naisle','','Nouveau rayon','Nouveau rayon','go')+'</p>'}
 function render(){
  $('store').innerHTML=S.stores.map(function(s){return '<option value="'+s.id+'"'+(s.id===S.cur?' selected':'')+'>'+esc(s.name)+'</option>'}).join('');
  $('main').innerHTML=tab==='list'?viewList():tab==='tpl'?viewTpl():viewSet();
  var all=0,cart=0,none=0;S.items.forEach(function(i){var v=price(i.n)*i.q;all+=v;if(i.done)cart+=v;if(!v)none++});
- $('tot').innerHTML='<span>Au panier : '+eur(cart)+'</span><strong>Total : '+eur(all)+(none?' ('+none+' sans prix)':'')+'</strong>';
+ $('tot').hidden=!S.showPrice;$('tot').innerHTML='<span>Au panier : '+eur(cart)+'</span><strong>Total : '+eur(all)+(none?' ('+none+' sans prix)':'')+'</strong>';
  document.querySelectorAll('nav button').forEach(function(b){b.className=b.dataset.v===tab?'on':''})}
 function ask(t,d){var r=prompt(t,d||'');return r===null?'':r.trim()}
 var acts={
  tab:function(v){tab=v},
+ fold:function(id){open[id]=!open[id]},
  add:function(){add($('n').value,Math.max(1,parseInt($('q').value,10)||1),$('a').value)},
  qty:function(v,it){var q=parseInt(ask('Quantité',it.q),10);if(q>0)it.q=q},
  price:function(v,it){var r=ask('Prix unitaire dans ce magasin (€)',price(it.n)||'');var p=parseFloat(r.replace(',','.'));if(p>=0)mem(it.n).p[S.cur]=p},
@@ -103,7 +111,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
  acts[b.dataset.a](v,S.items.filter(function(i){return i.id===v})[0]);save();render()});
 document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='store')S.cur=t.value;
- else if(t.dataset.c)S.items.forEach(function(i){if(i.id===t.dataset.c)i.done=t.checked});
+ else if(t.id==='sp')S.showPrice=t.checked;
+ else if(t.dataset.col)S.colors[t.dataset.col]=t.value;
+ else if(t.dataset.c)S.items.forEach(function(i){if(i.id===t.dataset.c){i.done=t.checked;delete open[mem(i.n).a]}});
  else{if(t.id==='n'){var m=S.mem['_'+key(t.value)];if(m)$('a').value=m.a}return}
  save();render()});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.id==='n'||e.target.id==='q')){var m=S.mem['_'+key($('n').value)];if(m)$('a').value=m.a;acts.add();save();render();$('n').focus()}});
