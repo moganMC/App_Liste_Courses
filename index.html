@@ -1,9 +1,9 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mes courses</title><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f6e7c4"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#BCA3AC"><link rel="apple-touch-icon" href="logo-192.png">
 <style>
-:root{color-scheme:light;--bg:#fdf6e6;--card:#fffcf4;--ink:#4a3b28;--mute:#7d6c55;--sign:#C69491;--head:#f6e7c4;--line:#eadcbc}
+:root{color-scheme:light;--bg:#F3EAF4;--card:#fffbfe;--ink:#33262f;--mute:#6b5a66;--sign:#8F9491;--head:#BCA3AC;--line:#E5CEDC}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 header{background:var(--head);color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
@@ -27,6 +27,10 @@ input[type=color]{width:42px;padding:3px}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tot[hidden]{display:none}#tot{padding:8px 14px;display:flex;justify-content:space-between}
 nav{display:flex}nav button{flex:1;border:0;border-radius:0}nav .on{background:var(--sign);color:#2e1d14}
+button,.go,.pr{background:#EADDE1!important;color:var(--ink)!important;border-color:#d8c3ca}
+footer,nav button{background:#E5CEDC!important;border-color:#d8c3ca}
+nav button{border:0}nav .on{background:#8F9491!important;color:#111!important}
+.it button{background:none!important}
 </style></head><body>
 <header><h1>Mes courses</h1><select id="store" aria-label="Magasin"></select></header>
 <main id="main"></main>
@@ -63,7 +67,7 @@ function viewList(){
   var l=S.items.filter(function(it){return mem(it.n).a===id});if(!l.length)return;
   l.sort(function(a,b){return a.done-b.done});
   var all=l.every(function(x){return x.done}),shut=all&&!open[id],c=color(id);
-  h+='<button class="ray" data-a="fold" data-v="'+id+'" aria-expanded="'+!shut+'" style="background:'+c+';color:'+textOn(c)+'"><b>'+(i+1)+'</b><span>'+esc(S.aisles[id])+'</span>'+(all?'✓ '+l.length+(shut?' ▸':' ▾'):'')+'</button>';
+  h+='<button class="ray" data-a="fold" data-v="'+id+'" aria-expanded="'+!shut+'" style="background:'+c+'!important;color:'+textOn(c)+'!important"><b>'+(i+1)+'</b><span>'+esc(S.aisles[id])+'</span>'+(all?'✓ '+l.length+(shut?' ▸':' ▾'):'')+'</button>';
   if(shut)return;
   l.forEach(function(it){var p=price(it.n);
    h+='<div class="row it'+(it.done?' done':'')+'"><input type="checkbox" data-c="'+it.id+'"'+(it.done?' checked':'')+' aria-label="Pris"><span class="grow nm">'+esc(it.n)+'</span>'+btn('qty',it.id,'×'+it.q,'Quantité')+(S.showPrice?btn('price',it.id,p?eur(p):'Prix','Prix unitaire','pr'):'')+btn('fav',it.id,mem(it.n).f?'★':'☆','Favori')+btn('del',it.id,'✕','Supprimer')+'</div>'})});
